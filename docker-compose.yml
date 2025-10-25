@@ -1,0 +1,46 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: carrental-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: carrental
+    ports:
+      - "3310:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - carrental-net
+
+  backend:
+    build: ./carrental-backend-main
+    container_name: carrental-backend
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/carrental?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      - mysql
+    networks:
+      - carrental-net
+
+  frontend:
+    build: ./carrental-frontend-main
+    container_name: carrental-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8081
+    depends_on:
+      - backend
+    networks:
+      - carrental-net
+
+networks:
+  carrental-net:
+
+volumes:
+  mysql_data:
